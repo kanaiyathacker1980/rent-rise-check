@@ -10,6 +10,11 @@ test('gives the last day, the fee and the letter while there is time to act', ()
   const html = page({});
   for (const part of [/by 2 September 2026/, /£47/, /id="letter"/, /£600 more a year/]) assert.match(html, part);
 });
+test('offers the comparison only when the amount is the thing left to argue about', () => {
+  assert.match(page({}), /id="compare"/);
+  assert.doesNotMatch(page({ served: '2026-07-04' }), /id="compare"/);
+  assert.doesNotMatch(page({}, '2026-09-03'), /id="compare"/);
+});
 test('once the start date has passed it sends people to advice and offers no letter', () => {
   for (const change of [{}, { served: '2026-07-04' }]) {
     const html = page(change, '2026-09-03');

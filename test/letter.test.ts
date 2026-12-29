@@ -29,6 +29,15 @@ test('when nothing is wrong it asks for a lower rent and does not call the notic
   assert.match(text, /3 September 2026/);
   assert.doesNotMatch(text, /not valid|does not follow/);
 });
+test('puts similar rents in the letter only when they support asking for less', () => {
+  const n = notice;
+  const write = (rents: number[]) => writeLetter(n, checkNotice(n, '2026-06-12'), 800, 850, rents)!;
+  assert.match(write([790, 800, 840]), /similar homes nearby at £790, £800 and £840 a month/);
+  assert.doesNotMatch(write([790, 800, 840]), /\[for example/);
+  // The middle rent is above the new one, so quoting them would help the landlord.
+  assert.doesNotMatch(write([800, 900, 950]), /£900/);
+  assert.match(write([800, 900, 950]), /\[for example/);
+});
 test('writes no letter when the answer is to get advice', () => {
   assert.equal(letter({ served: '2026-04-30' }), null);
 });

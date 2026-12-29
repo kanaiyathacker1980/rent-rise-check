@@ -1,0 +1,21 @@
+{
+  "name": "rent-rise-check",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build",
+    "output_directory": "dist"
+  }
+  // Backend config (disabled for this --type; enable with `aws amplifygen3 local init --type fullstack`):
+  // "backend": {
+  //   "auth": {
+  //     "appName": "rent-rise-check",
+  //     "emailAndPassword": {
+  //       "enabled": true
+  //     }
+  //   }
+  // }
+}

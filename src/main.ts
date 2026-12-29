@@ -1,7 +1,10 @@
-import { readAnswers } from './answers.ts';
+import { readAnswers, readMoney } from './answers.ts';
+import { compare } from './compare.ts';
+import { writeLetter } from './letter.ts';
 import { reminder } from './reminder.ts';
 import { resultPage, stopPage } from './result.ts';
 import { checkNotice } from './rules.ts';
+import { EVERY, money } from './words.ts';
 
 const form = document.querySelector<HTMLFormElement>('#check')!;
 const result = document.querySelector<HTMLElement>('#result')!;
@@ -68,6 +71,19 @@ form.addEventListener('submit', event => {
   result.focus({ preventScroll: true });
   result.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 
+  const letter = result.querySelector<HTMLTextAreaElement>('#letter');
+  let written = letter?.value;
+  result.querySelector('#compare')?.addEventListener('input', () => {
+    const typed = [...result.querySelectorAll<HTMLInputElement>('#compare input')].filter(box => box.value.trim());
+    const rents = typed.map(box => readMoney(box.value)).filter(rent => rent !== null);
+    const compared = rents.length === typed.length ? compare(read.rentNew, rents) : null;
+    const ours = letter?.value === written; // Leave the letter alone once the person has changed it.
+    result.querySelector('#compared')!.textContent = rents.length < typed.length ? 'Enter amounts like 850 or 850.50.'
+      : !compared ? ''
+      : compared.cheaper + ' of ' + compared.homes + ' cost less than ' + money(read.rentNew) + '. The middle rent is ' + money(compared.middle) + ' ' + EVERY[read.notice.period] + '. '
+        + (compared.middle < read.rentNew ? 'That supports asking for less. ' + (ours ? 'We have added these rents to your letter.' : 'You have changed the letter, so add these rents to it yourself.') : 'That does not support a lower rent, so think carefully before you pay to apply to the tribunal.');
+    if (letter && ours) letter.value = written = writeLetter(read.notice, checked, read.rentNow, read.rentNew, compared ? rents : [])!;
+  });
   result.querySelector('#remind')?.addEventListener('click', () => {
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([reminder(checked.tribunal!.lastDay, new Date())], { type: 'text/calendar' }));
@@ -77,7 +93,7 @@ form.addEventListener('submit', event => {
   });
   result.querySelector('#copy')?.addEventListener('click', async () => {
     const said = result.querySelector<HTMLElement>('#copied')!;
-    const letter = result.querySelector<HTMLTextAreaElement>('#letter')!;
+    if (!letter) return;
     try {
       await navigator.clipboard.writeText(letter.value);
       said.textContent = 'Letter copied.';

@@ -10,6 +10,12 @@ export type Answers =
 const PERIODS: Period[] = ['weekly', 'fortnightly', 'four-weekly', 'monthly'];
 const CHOOSE = 'Choose an answer.';
 
+/** An amount as people write it, or null if it is not one. */
+export function readMoney(text: string): number | null {
+  const value = text.replace(/[£,\s]/g, '');
+  return /^\d+(\.\d{1,2})?$/.test(value) && Number(value) > 0 ? Number(value) : null;
+}
+
 /** Turns what was typed into a notice to check, or says what is missing. */
 export function readAnswers(form: Record<string, string>, today: Day): Answers {
   if (form.country === 'elsewhere') return { kind: 'stop', why: 'not-england' };
@@ -30,9 +36,9 @@ export function readAnswers(form: Record<string, string>, today: Day): Answers {
     return value;
   };
   const amount = (name: string): number => {
-    const value = (form[name] ?? '').replace(/[£,\s]/g, '');
-    if (!/^\d+(\.\d{1,2})?$/.test(value) || Number(value) === 0) errors[name] = 'Enter an amount, like 850 or 850.50.';
-    return Number(value);
+    const value = readMoney(form[name] ?? '');
+    if (value === null) errors[name] = 'Enter an amount, like 850 or 850.50.';
+    return value ?? 0;
   };
   /** Only adds a message if both answers were readable. */
   const refuse = (when: boolean, name: string, message: string, ...needs: string[]) => {

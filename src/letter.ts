@@ -1,8 +1,9 @@
+import { compare } from './compare.ts';
 import type { Notice, ProblemKind, Result } from './rules.ts';
 import { EVERY, money, say } from './words.ts';
 
 /** A letter to the landlord that fits the result, or null when the person should get advice before writing. */
-export function writeLetter(notice: Notice, result: Result, rentNow: number, rentNew: number): string | null {
+export function writeLetter(notice: Notice, result: Result, rentNow: number, rentNew: number, similar: number[] = []): string | null {
   if (result.verdict === 'get-advice' || result.tribunal?.passed) return null;
   const now = money(rentNow) + ' ' + EVERY[notice.period];
   const next = money(rentNew) + ' ' + EVERY[notice.period];
@@ -10,9 +11,13 @@ export function writeLetter(notice: Notice, result: Result, rentNow: number, ren
   return ['Dear [landlord or agent],', 'Rent increase for [your address]', ...body, 'Yours sincerely,', '[your name]'].join('\n\n');
 
   function askForLess(): string[] {
+    const compared = compare(rentNew, similar);
+    const reasons = compared && compared.middle < rentNew
+      ? 'I have found similar homes nearby at ' + new Intl.ListFormat('en-GB').format(similar.toSorted((a, b) => a - b).map(money)) + ' ' + EVERY[notice.period] + '.'
+      : 'My reasons are: [for example, what similar homes nearby are let for, or repairs that are needed].';
     return [
       'Thank you for your notice dated ' + say(notice.served) + ', proposing to raise my rent from ' + now + ' to ' + next + ' from ' + say(notice.newRentStarts) + '.',
-      'I would like to stay in my home, and I would like to agree a lower rent with you. I can offer [amount] ' + EVERY[notice.period] + '. My reasons are: [for example, what similar homes nearby are let for, or repairs that are needed].',
+      'I would like to stay in my home, and I would like to agree a lower rent with you. I can offer [amount] ' + EVERY[notice.period] + '. ' + reasons,
       'If you agree, please confirm the new amount and its start date in writing before ' + say(notice.newRentStarts) + '. If we cannot agree, I can ask the First-tier Tribunal to decide the market rent before that date.',
     ];
   }

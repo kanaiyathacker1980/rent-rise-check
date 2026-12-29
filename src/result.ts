@@ -24,7 +24,8 @@ export function stopPage(why: Stop): string {
 export function resultPage(notice: Notice, result: Result, rentNow: number, rentNew: number): string {
   const letter = writeLetter(notice, result, rentNow, rentNew);
   if (result.unsure.includes('old-rules')) return verdict();
-  return verdict() + dates() + whatNext() + (letter ? letterPart(letter) : '');
+  const arguing = result.verdict === 'no-problem-found' && !result.tribunal?.passed;
+  return verdict() + dates() + whatNext() + (arguing ? comparePart() : '') + (letter ? letterPart(letter) : '');
 
   function verdict(): string {
     if (result.verdict === 'problem' && notice.how === 'other')
@@ -68,10 +69,15 @@ export function resultPage(notice: Notice, result: Result, rentNow: number, rent
     if (!tribunal) return result.verdict === 'problem' ? '<h3>What to do</h3><ul><li>Keep paying ' + money(rentNow) + ' ' + EVERY[notice.period] + ', on time.</li><li>Send the letter below and keep a copy.</li><li>If you are later given Form 4A, come back and check it.</li></ul>' : '';
     if (tribunal.passed)
       return '<h3>What to do</h3>' + paragraphs('The start date in the notice has passed, so it is normally too late to apply to the tribunal. ' + link('https://england.shelter.org.uk/get_help', 'Talk to Shelter') + ' before you decide what to pay.');
-    const first = result.verdict === 'problem' ? 'Send the letter below and keep a copy.' : result.verdict === 'get-advice' ? 'Get advice soon, so there is time to act.' : 'Look up what similar homes nearby are let for. If the new rent is higher, send the letter below.';
+    const first = result.verdict === 'problem' ? 'Send the letter below and keep a copy.' : result.verdict === 'get-advice' ? 'Get advice soon, so there is time to act.' : 'Compare the new rent with similar homes below. If it is more, send the letter.';
     return '<h3>What to do</h3><ol><li>' + first + '</li><li>If you do not agree it in writing, ' + link(APPLY, 'apply to the tribunal') + '. It must get your application by ' + say(tribunal.lastDay) + '. It costs £47, and you may get ' + link('https://www.gov.uk/get-help-with-court-fees', 'help with the fee') + '.</li><li>Tell your landlord you have applied. Keep paying your rent now until there is a decision.</li></ol>'
       + paragraphs('The tribunal cannot make you pay more than the ' + money(rentNew) + ' in the notice.')
       + '<div class="actions"><button type="button" id="remind">Add the last day to my calendar</button></div>';
+  }
+
+  function comparePart(): string {
+    const boxes = [1, 2, 3, 4, 5].map(n => '<span class="amount"><span aria-hidden="true">£</span><input inputmode="decimal" autocomplete="off" aria-label="Rent of similar home ' + n + '"></span>').join('');
+    return '<h3>Is it more than similar homes?</h3><p>Find at least three homes nearby with the same number of bedrooms and in similar condition. Enter what each one costs ' + EVERY[notice.period] + '. What people really pay is stronger evidence than adverts.</p><div id="compare" class="similar">' + boxes + '</div><p id="compared" role="status"></p>';
   }
 
   function letterPart(text: string): string {

@@ -8,6 +8,8 @@ Tells people who rent from a private landlord in England whether a rent increase
 - Compares the new rent with similar homes and puts them in the letter if they help.
 - Runs entirely in the browser. Answers are not sent or saved, and the built site tells the browser to block any attempt to send them.
 
+Try it: https://rent-rise-check.amplify.app
+
 It is general information, not legal advice. It does not judge whether the amount is fair. Where the sources disagree, it says to get advice.
 
 ## Run it

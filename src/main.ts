@@ -47,11 +47,18 @@ function show(html: string, kind: string): void {
   result.hidden = false;
 }
 
+const shown = () => [...form.querySelectorAll<HTMLElement>('[data-field]')].filter(field => field.offsetParent);
+/** What opens below the bottom of the screen looks as if nothing happened. */
+const bringIntoView = (part?: HTMLElement | null) => part?.scrollIntoView({ behavior: scrolling(), block: 'nearest' });
+const scrolling = (): ScrollBehavior => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
 form.addEventListener('change', () => {
+  const before = new Set(shown());
   showQuestions();
+  bringIntoView(shown().find(field => !before.has(field)));
   result.hidden = true; // An old answer must not sit under new details.
   const read = readAnswers(answers(), today());
-  if (read.kind === 'stop') show(stopPage(read.why), 'stopped');
+  if (read.kind === 'stop') { show(stopPage(read.why), 'stopped'); bringIntoView(result); }
 });
 form.addEventListener('input', () => { if (!result.classList.contains('stopped')) result.hidden = true; });
 
@@ -69,7 +76,7 @@ form.addEventListener('submit', event => {
   const goodNews = read.notice.how === 'other' && checked.verdict === 'problem';
   show(resultPage(read.notice, checked, read.rentNow, read.rentNew), goodNews ? 'clear' : { problem: 'problem', 'get-advice': 'advice', 'no-problem-found': 'clear' }[checked.verdict]);
   result.focus({ preventScroll: true });
-  result.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  result.scrollIntoView({ behavior: scrolling() });
 
   const letter = result.querySelector<HTMLTextAreaElement>('#letter');
   let written = letter?.value;
@@ -82,6 +89,7 @@ form.addEventListener('submit', event => {
       : !compared ? ''
       : compared.cheaper + ' of ' + compared.homes + ' cost less than ' + money(read.rentNew) + '. The middle rent is ' + money(compared.middle) + ' ' + EVERY[read.notice.period] + '. '
         + (compared.middle < read.rentNew ? 'That supports asking for less. ' + (ours ? 'We have added these rents to your letter.' : 'You have changed the letter, so add these rents to it yourself.') : 'That does not support a lower rent, so think carefully before you pay to apply to the tribunal.');
+    if (compared) bringIntoView(result.querySelector<HTMLElement>('#compared'));
     if (letter && ours) letter.value = written = writeLetter(read.notice, checked, read.rentNow, read.rentNew, compared ? rents : [])!;
   });
   result.querySelector('#remind')?.addEventListener('click', () => {

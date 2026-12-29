@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Is my rent rise allowed?</title>
+  <meta name="description" content="Check a rent increase notice from a private landlord in England against the rules that began on 1 May 2026.">
+  <meta name="theme-color" content="#ffc61a">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <header class="door">
+    <h1>Is my rent rise allowed?</h1>
+    <p>Answer a few questions about the notice you were given. For people renting from a private landlord in England.</p>
+    <div class="letterbox" aria-hidden="true"></div>
+  </header>
+  <main>
+    <form id="check" class="letter" novalidate>
+      <fieldset data-field="country">
+        <legend>Where is your home?</legend>
+        <label class="choice"><input type="radio" name="country" value="england"><span>England</span></label>
+        <label class="choice"><input type="radio" name="country" value="elsewhere"><span>Wales, Scotland or Northern Ireland</span></label>
+        <p class="error" id="country-error" hidden></p>
+      </fieldset>
+      <fieldset data-field="landlord">
+        <legend>Who do you rent from?</legend>
+        <label class="choice"><input type="radio" name="landlord" value="private"><span>A private landlord or letting agent</span></label>
+        <label class="choice"><input type="radio" name="landlord" value="lives-here"><span>A landlord who lives in the same home as me</span></label>
+        <label class="choice"><input type="radio" name="landlord" value="social"><span>The council or a housing association</span></label>
+        <label class="choice"><input type="radio" name="landlord" value="other"><span>Something else<small>Student halls, a home that comes with farm work, a holiday let, a rent over £100,000 a year, or a tenancy from before 15 January 1989</small></span></label>
+        <p class="error" id="landlord-error" hidden></p>
+      </fieldset>
+      <div data-after="scope" hidden>
+      <fieldset data-field="how">
+        <legend>How were you told the rent is going up?</legend>
+        <p class="hint">Look at the top of the first page.</p>
+        <label class="choice"><input type="radio" name="how" value="form4a"><span>On a form with “Form 4A” at the top</span></label>
+        <label class="choice"><input type="radio" name="how" value="other"><span>Another way<small>A text, email, phone call, letter or a different form</small></span></label>
+        <label class="choice"><input type="radio" name="how" value="unsure"><span>I’m not sure</span></label>
+        <p class="error" id="how-error" hidden></p>
+      </fieldset>
+      <div data-after="how" hidden>
+      <div class="field" data-field="served">
+        <label for="served">What date did you get it?</label>
+        <p class="hint" id="served-hint">If it came by post, use the day it arrived.</p>
+        <input id="served" name="served" type="date" min="1989-01-15">
+        <p class="error" id="served-error" hidden></p>
+      </div>
+      <div class="field" data-field="newRentStarts">
+        <label for="newRentStarts">What date does the new rent start?</label>
+        <p class="hint" id="newRentStarts-hint">It is in question 4.6 on Form 4A.</p>
+        <input id="newRentStarts" name="newRentStarts" type="date" min="1989-01-15">
+        <p class="error" id="newRentStarts-error" hidden></p>
+      </div>
+      <div class="field" data-field="tenancyStarted">
+        <label for="tenancyStarted">When did your tenancy start?</label>
+        <p class="hint" id="tenancyStarted-hint">Use the start date on your latest tenancy agreement.</p>
+        <input id="tenancyStarted" name="tenancyStarted" type="date" min="1989-01-15">
+        <p class="error" id="tenancyStarted-error" hidden></p>
+      </div>
+      <fieldset data-field="period">
+        <legend>How often is your rent due?</legend>
+        <label class="choice"><input type="radio" name="period" value="monthly"><span>Every month</span></label>
+        <label class="choice"><input type="radio" name="period" value="four-weekly"><span>Every four weeks</span></label>
+        <label class="choice"><input type="radio" name="period" value="fortnightly"><span>Every two weeks</span></label>
+        <label class="choice"><input type="radio" name="period" value="weekly"><span>Every week</span></label>
+        <p class="error" id="period-error" hidden></p>
+      </fieldset>
+      <fieldset data-field="increase">
+        <legend>Has your rent gone up before, since that start date?</legend>
+        <label class="choice"><input type="radio" name="increase" value="none"><span>No</span></label>
+        <label class="choice"><input type="radio" name="increase" value="formal"><span>Yes, by an official notice or a tribunal</span></label>
+        <label class="choice"><input type="radio" name="increase" value="review-clause"><span>Yes, because the tenancy agreement said it would</span></label>
+        <label class="choice"><input type="radio" name="increase" value="informal"><span>Yes, we just agreed it<small>For example, by text or by you starting to pay more</small></span></label>
+        <p class="error" id="increase-error" hidden></p>
+      </fieldset>
+      <div data-after="increase" hidden>
+      <div class="field" data-field="lastIncrease">
+        <label for="lastIncrease">When did it last go up?</label>
+        <input id="lastIncrease" name="lastIncrease" type="date" min="1989-01-15">
+        <p class="error" id="lastIncrease-error" hidden></p>
+      </div>
+      <div data-after="formal" hidden>
+      <fieldset data-field="onlyIncrease">
+        <legend>Was that the only time?</legend>
+        <label class="choice"><input type="radio" name="onlyIncrease" value="yes"><span>Yes</span></label>
+        <label class="choice"><input type="radio" name="onlyIncrease" value="no"><span>No, it had gone up before that</span></label>
+        <p class="error" id="onlyIncrease-error" hidden></p>
+      </fieldset>
+      <div data-after="first" hidden>
+      <div class="field" data-field="firstIncrease">
+        <label for="firstIncrease">When did it first go up?</label>
+        <p class="hint" id="firstIncrease-hint">The first time by an official notice or a tribunal.</p>
+        <input id="firstIncrease" name="firstIncrease" type="date" min="1989-01-15">
+        <p class="error" id="firstIncrease-error" hidden></p>
+      </div>
+      </div>
+      </div>
+      </div>
+      <div class="pair">
+      <div class="field" data-field="rentNow">
+        <label for="rentNow">Your rent now</label>
+        <span class="amount"><span aria-hidden="true">£</span><input id="rentNow" name="rentNow" inputmode="decimal" autocomplete="off"></span>
+        <p class="error" id="rentNow-error" hidden></p>
+      </div>
+      <div class="field" data-field="rentNew">
+        <label for="rentNew">The new rent they want</label>
+        <span class="amount"><span aria-hidden="true">£</span><input id="rentNew" name="rentNew" inputmode="decimal" autocomplete="off"></span>
+        <p class="error" id="rentNew-error" hidden></p>
+      </div>
+      </div>
+      <button type="submit">Check my rent rise</button>
+      <p class="hint">Your answers stay on this device. Nothing is sent or saved.</p>
+      </div>
+      </div>
+    </form>
+    <section id="result" class="letter" tabindex="-1" aria-labelledby="verdict" hidden></section>
+  </main>
+  <footer>
+    <p>This is general information, not legal advice. It checks the form and the dates. It cannot tell you whether the amount is fair, or whether someone will accept your notice was served properly.</p>
+    <p>Rules last checked on 29 December 2026 against the <a href="https://www.legislation.gov.uk/ukpga/1988/50/section/13">Housing Act 1988, section 13</a>, and the <a href="https://www.gov.uk/guidance/assured-tenancy-forms">official Form 4A</a>.</p>
+    <p>For free advice from a person, contact <a href="https://england.shelter.org.uk/get_help">Shelter</a> or <a href="https://www.citizensadvice.org.uk/housing/">Citizens Advice</a>.</p>
+  </footer>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

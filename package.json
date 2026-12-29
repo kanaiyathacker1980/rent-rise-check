@@ -1,0 +1,22 @@
+{
+  "name": "rent-rise-check",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Checks a rent increase notice in England against the rules.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 8097",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
